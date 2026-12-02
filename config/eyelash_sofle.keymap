@@ -1,5 +1,11 @@
-#define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
-#define ZMK_POINTING_DEFAULT_SCRL_VAL 25   // 10
+/*
+ * younghoiku / Eyelash Sofle (로우프로파일, nice!view)
+ * 기본은 해피해킹, 엄지 홈 = 스페이스 (안쪽 Enter, 바깥쪽으로 기능키)
+ * 아이패드 슬롯(3번)에서 SpaceFn+H = 한영 + 세벌식 390 한글층
+ */
+
+#define ZMK_POINTING_DEFAULT_MOVE_VAL 1200
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 25
 
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
@@ -11,33 +17,20 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
 
+#define BASE   0
+#define HAN    1   // 세벌식 390 → 두벌식 신호 (아이패드용)
+#define HSHIFT 2   // 한글층에서 Shift
+#define SPCFN  3   // 스페이스 누르고 있기
+#define FN     4   // 블루투스, F키, RGB
+
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
-
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
-
-&msc {
-    acceleration-exponent = <1>;      // 0
-    time-to-max-speed-ms = <100>;       // 300
-    delay-ms = <0>;                   // 0
-};
-
-&mmv {
-    time-to-max-speed-ms = <500>;
-    acceleration-exponent = <1>;
-    trigger-period-ms = <16>;
-};
+&msc { acceleration-exponent = <1>; time-to-max-speed-ms = <100>; delay-ms = <0>; };
+&mmv { time-to-max-speed-ms = <500>; acceleration-exponent = <1>; trigger-period-ms = <16>; };
 
 &soft_off { hold-time-ms = <2000>; };
 
 / {
-    scroll_encoder: scroll_encoder {
-        compatible = "zmk,behavior-sensor-rotate";
-        #sensor-binding-cells = <0>;
-        bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
-
-        tap-ms = <100>;
-    };
-
     behaviors {
         rsr_vol: rsr_vol {
             compatible = "zmk,behavior-runtime-sensor-rotate";
@@ -52,99 +45,110 @@
             #sensor-binding-cells = <0>;
             tap-ms = <0>;
         };
+
+        // 톡 = 스페이스, 누르고 있기 = SpaceFn 레이어
+        spcfn: spcfn {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <100>;
+            bindings = <&mo>, <&kp>;
+        };
+
+        // 연타 쌍자음: &dbl 홑자음 쌍자음
+        dbl: sebeol_double {
+            compatible = "zmk,behavior-sebeol-double";
+            #binding-cells = <2>;
+        };
+
+        // 한영: Caps Lock + (아이패드 슬롯이면) 한글층 켜고 끄기
+        hy: sebeol_hanyeong {
+            compatible = "zmk,behavior-sebeol-hanyeong";
+            #binding-cells = <0>;
+        };
+    };
+
+    macros {
+        // 390 겹받침·겹모음 → 두벌식 두 타
+        m_ml: m_ml { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp M &kp L>; };
+        m_sg: m_sg { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp S &kp G>; };
+        m_fr: m_fr { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp F &kp R>; };
+        m_qt: m_qt { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp Q &kp T>; };
+        m_fa: m_fa { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp F &kp A>; };
+        m_fg: m_fg { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp F &kp G>; };
     };
 
     combos {
         compatible = "zmk,combos";
-
+        // Q + S + Z 2초 = 깊은 잠 (리셋 한 번으로 깨우기)
         softoff {
             bindings = <&soft_off>;
             key-positions = <14 28 40>;
         };
     };
 
-    macros {
-        SHIFT_MCLK: SHIFT_MCLK {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings =
-                <&macro_press>,
-                <&kp LEFT_SHIFT>,
-                <&macro_press>,
-                <&mkp MB3>,
-                <&macro_pause_for_release>,
-                <&macro_release>,
-                <&kp LEFT_SHIFT &mkp MB3>;
-
-            label = "SHIFT_MCLK";
-        };
-    };
-
     keymap {
         compatible = "zmk,keymap";
 
-        layer0 {
+        base_layer {
+            display-name = "BASE";
             bindings = <
-&kp ESC     &kp N1     &kp N2        &kp N3        &kp N4  &kp N5       &kp UP_ARROW     &kp N6     &kp N7     &kp N8     &kp N9           &kp N0      &kp BACKSPACE
-&kp TAB     &kp Q      &kp W         &kp E         &kp R   &kp T        &kp DOWN_ARROW   &kp Y      &kp U      &kp I      &kp O            &kp P       &kp BSLH
-&kp CAPS    &kp A      &kp S         &kp D         &kp F   &kp G        &kp LEFT_ARROW   &kp H      &kp J      &kp K      &kp L            &kp SEMI    &kp APOS
-&kp LSHFT   &kp Z      &kp X         &kp C         &kp V   &kp B        &kp RIGHT_ARROW  &kp N      &kp M      &kp COMMA  &kp DOT          &kp FSLH    &kp ENTER
-&kp C_MUTE  &kp LCTRL  &kp LEFT_GUI  &kp LEFT_ALT  &mo 1   &kp SPACE    &kp ENTER        &kp SPACE  &kp ENTER  &mo 2      &kp RIGHT_SHIFT  &kp DELETE
+&kp ESC     &kp N1  &kp N2   &kp N3   &kp N4    &kp N5     &none   &kp N6  &kp N7         &kp N8    &kp N9   &kp N0    &kp MINUS
+&kp TAB     &kp Q   &kp W    &kp E    &kp R     &kp T      &none   &kp Y   &kp U          &kp I     &kp O    &kp P     &kp BSPC
+&kp LCTRL   &kp A   &kp S    &kp D    &kp F     &kp G      &none   &kp H   &kp J          &kp K     &kp L    &kp SEMI  &kp SQT
+&kp LSHFT   &kp Z   &kp X    &kp C    &kp V     &kp B      &none   &kp N   &kp M          &kp COMMA &kp DOT  &kp FSLH  &kp LBKT
+&kp C_MUTE  &kp LCTRL &kp LALT &kp LGUI &kp SPACE &kp ENTER &none  &kp ENTER &spcfn SPCFN SPACE &kp RSHFT &kp DEL &mo FN
             >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-            display-name = "LAYER0";
-        };
-
-        layer_1 {
-            bindings = <
-&kp GRAVE   &kp F1           &kp F2          &kp F3           &kp F4           &kp F5             &mmv MOVE_UP     &kp F6           &kp F7           &kp F8      &kp F9     &kp F10           &trans
-&trans      &kp GRAVE        &mkp LCLK       &mkp MCLK        &mkp RCLK        &mkp MB4           &mmv MOVE_DOWN   &kp PG_UP        &kp END          &kp UP      &kp HOME   &kp MINUS         &kp EQUAL
-&trans      &kp TILDE        &trans          &trans           &trans           &mkp MB5           &mmv MOVE_LEFT   &kp PG_DN        &kp LEFT         &kp DOWN    &kp RIGHT  &kp LEFT_BRACKET  &kp RIGHT_BRACKET
-&trans      &rgb_ug RGB_OFF  &rgb_ug RGB_ON  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &rgb_ug RGB_SPI    &mmv MOVE_RIGHT  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD  &kp INSERT  &kp F11    &kp F12           &trans
-&kp C_MUTE  &trans           &trans          &trans           &trans           &trans             &mkp LCLK        &trans           &trans           &trans      &trans     &trans
-            >;
-
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-            display-name = "LAYER1";
-        };
-
-        layer_2 {
-            bindings = <
-&kp TILDE  &bt BT_SEL 0  &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &mmv MOVE_UP     &kp F6  &kp F7  &kp F8      &kp F9     &kp F10      &trans
-&trans     &bt BT_CLR    &bt BT_CLR_ALL  &trans        &trans        &trans          &mmv MOVE_DOWN   &trans  &trans  &kp F11     &kp F12    &kp UNDER    &kp PLUS
-&trans     &out OUT_USB  &out OUT_BLE    &trans        &trans        &trans          &mmv MOVE_LEFT   &trans  &trans  &trans      &trans     &kp LBRC     &kp RBRC
-&trans     &sys_reset    &trans          &bootloader   &trans        &trans          &mmv MOVE_RIGHT  &trans  &trans  &sys_reset  &soft_off  &bootloader  &trans
-&trans     &trans        &trans          &trans        &trans        &trans          &mkp LCLK        &trans  &trans  &trans      &trans     &trans
-            >;
-
-            display-name = "LAYER2";
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
 
-        layer_3 {
+        hangul_layer {
+            display-name = "390";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans      &kp G   &kp LS(T) &kp Q   &kp Y     &kp B      &trans  &kp I   &kp LS(P)      &m_ml     &kp N    &kp Z     &trans
+&trans      &kp T   &kp F    &kp U    &kp O     &kp J      &trans  &kp F   &dbl E LS(E)   &kp A     &kp C    &kp V     &trans
+&trans      &kp D   &kp S    &kp L    &kp K     &kp M      &trans  &kp S   &kp D          &dbl R LS(R) &dbl W LS(W) &dbl Q LS(Q) &kp X
+&mo HSHIFT  &kp A   &kp R    &kp P    &kp H     &kp N      &trans  &dbl T LS(T) &kp G     &trans    &trans   &kp H     &trans
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &mo HSHIFT &trans  &trans
             >;
-
-            display-name = "LAYER3";
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
 
-        layer_4 {
+        hangul_shift_layer {
+            display-name = "390S";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&kp TILDE   &kp W   &kp AT   &kp HASH &kp DLLR  &kp PRCNT  &trans  &kp CARET &kp AMPS     &kp ASTRK &kp LPAR &kp RPAR  &kp UNDER
+&trans      &kp V   &kp X    &kp Z    &kp LS(O) &kp SEMI   &trans  &kp LT  &kp N7         &kp N8    &kp N9   &kp GT    &trans
+&trans      &kp E   &m_sg    &m_fr    &kp LS(R) &kp FSLH   &trans  &kp SQT &kp N4         &kp N5    &kp N6   &kp COLON &kp DQT
+&trans      &kp C   &m_qt    &m_fa    &m_fg     &kp EXCL   &trans  &kp N0  &kp N1         &kp N2    &kp N3   &kp QMARK &kp LBRC
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &trans    &trans   &trans
             >;
+            sensor-bindings = <&rsr_vol &rsr_trans>;
+        };
 
-            display-name = "LAYER4";
+        spacefn_layer {
+            display-name = "SPCFN";
+            bindings = <
+&kp GRAVE   &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &trans    &trans   &trans    &kp EQUAL
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &kp BSPC       &kp PG_DN &kp PG_UP &trans   &kp DEL
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &hy     &kp LEFT       &kp DOWN  &kp UP   &kp RIGHT &kp BSLH
+&kp LSHFT   &trans  &trans   &trans   &trans    &trans     &trans  &tog HAN &kp DEL       &kp END   &kp HOME &trans    &kp RBKT
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &kp RSHFT &trans   &trans
+            >;
+            sensor-bindings = <&rsr_vol &rsr_trans>;
+        };
+
+        fn_layer {
+            display-name = "FN";
+            bindings = <
+&kp GRAVE   &kp F1        &kp F2         &kp F3        &kp F4        &kp F5        &none  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10 &kp F11
+&trans      &bt BT_SEL 0  &bt BT_SEL 1   &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &none  &trans  &trans  &trans  &trans  &trans  &kp F12
+&trans      &bt BT_CLR    &bt BT_CLR_ALL &out OUT_USB  &out OUT_BLE  &trans        &none  &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &trans
+&trans      &sys_reset    &trans         &bootloader   &trans        &trans        &none  &trans  &trans  &sys_reset &soft_off &bootloader &trans
+&trans      &trans        &trans         &trans        &trans        &trans        &none  &trans  &trans  &trans  &trans  &trans
+            >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
     };

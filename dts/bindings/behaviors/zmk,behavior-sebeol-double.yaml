@@ -1,0 +1,3 @@
+description: Sebeol 390 double-tap ssangjaeum (param1 normal key, param2 doubled key)
+compatible: "zmk,behavior-sebeol-double"
+include: two_param.yaml

@@ -1,0 +1,21 @@
+DT_COMPAT_ZMK_BEHAVIOR_SEBEOL_DOUBLE := zmk,behavior-sebeol-double
+
+config ZMK_SEBEOL390
+    bool "Sebeol 390 helpers (double-tap ssangjaeum, iPad hangul layer)"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_SEBEOL_DOUBLE))
+
+if ZMK_SEBEOL390
+
+config ZMK_SEBEOL390_HANGUL_LAYER
+    int "Hangul (390 to dubeolsik) layer index"
+    default 1
+
+config ZMK_SEBEOL390_HSHIFT_LAYER
+    int "Hangul shift layer index"
+    default 2
+
+config ZMK_SEBEOL390_IPAD_PROFILE
+    int "BLE profile index of the iPad (0-based, slot 3 = 2)"
+    default 2
+
+endif
