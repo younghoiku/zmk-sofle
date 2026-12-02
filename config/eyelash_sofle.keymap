@@ -71,6 +71,12 @@
     };
 
     macros {
+        // 슬롯 고르기 + 다른 슬롯 연결 끊기 (아이패드 화면 키보드가 다시 뜨게)
+        bt_s0: bt_s0 { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &bt BT_SEL 0 &bt BT_DISC 1 &bt BT_DISC 2 &bt BT_DISC 3 &bt BT_DISC 4>; };
+        bt_s1: bt_s1 { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &bt BT_SEL 1 &bt BT_DISC 0 &bt BT_DISC 2 &bt BT_DISC 3 &bt BT_DISC 4>; };
+        bt_s2: bt_s2 { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &bt BT_SEL 2 &bt BT_DISC 0 &bt BT_DISC 1 &bt BT_DISC 3 &bt BT_DISC 4>; };
+        bt_s3: bt_s3 { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &bt BT_SEL 3 &bt BT_DISC 0 &bt BT_DISC 1 &bt BT_DISC 2 &bt BT_DISC 4>; };
+        bt_s4: bt_s4 { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &bt BT_SEL 4 &bt BT_DISC 0 &bt BT_DISC 1 &bt BT_DISC 2 &bt BT_DISC 3>; };
         // 390 겹받침·겹모음 → 두벌식 두 타
         m_ml: m_ml { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp M &kp L>; };
         m_sg: m_sg { compatible = "zmk,behavior-macro"; #binding-cells = <0>; bindings = <&macro_tap &kp S &kp G>; };
@@ -144,7 +150,7 @@
             display-name = "FN";
             bindings = <
 &kp GRAVE   &kp F1        &kp F2         &kp F3        &kp F4        &kp F5        &none  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10 &kp F11
-&trans      &bt BT_SEL 0  &bt BT_SEL 1   &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &none  &trans  &trans  &trans  &trans  &trans  &kp F12
+&trans      &bt_s0      &bt_s1       &bt_s2      &bt_s3      &bt_s4      &none  &trans  &trans  &trans  &trans  &trans  &kp F12
 &trans      &bt BT_CLR    &bt BT_CLR_ALL &out OUT_USB  &out OUT_BLE  &trans        &none  &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &trans
 &trans      &sys_reset    &trans         &bootloader   &trans        &trans        &none  &trans  &trans  &sys_reset &soft_off &bootloader &trans
 &trans      &trans        &trans         &trans        &trans        &trans        &none  &trans  &trans  &trans  &trans  &trans
