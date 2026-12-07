@@ -130,7 +130,7 @@
         spi-max-frequency = <4000000>;
 
         /* WS2812 */
-        chain-length = <40>; /* LED 개수 확인용: 넉넉하게 40 */
+        chain-length = <7>; /* 반쪽당 7그룹: 0 엄지 줄, 1~6 안쪽→바깥쪽 열 (열 단위로 LED가 신호를 공유) */
         spi-one-frame = <0x70>;
         spi-zero-frame = <0x40>;
 
