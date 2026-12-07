@@ -26,6 +26,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 LV_IMG_DECLARE(balloon);
 LV_IMG_DECLARE(mountain);
+LV_FONT_DECLARE(bebas_80);
+LV_FONT_DECLARE(bebas_56);
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -63,15 +65,13 @@ static void draw_mid(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
     init_rect_dsc(&rect_black_dsc, LVGL_BACKGROUND);
     lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &rect_black_dsc);
 
+    /* Tall condensed digits (Bebas Neue): 2 digits at 80 px, "100" at 56 px to fit 68 px */
     char num[8];
     snprintf(num, sizeof(num), "%d", (int)state->battery);
+    bool full = state->battery >= 100;
     lv_draw_label_dsc_t big_dsc;
-    init_label_dsc(&big_dsc, LVGL_FOREGROUND, &lv_font_montserrat_40, LV_TEXT_ALIGN_CENTER);
-    lv_canvas_draw_text(canvas, 0, 6, CANVAS_SIZE, &big_dsc, num);
-
-    lv_draw_label_dsc_t pct_dsc;
-    init_label_dsc(&pct_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_CENTER);
-    lv_canvas_draw_text(canvas, 0, 50, CANVAS_SIZE, &pct_dsc, "%");
+    init_label_dsc(&big_dsc, LVGL_FOREGROUND, full ? &bebas_56 : &bebas_80, LV_TEXT_ALIGN_CENTER);
+    lv_canvas_draw_text(canvas, 0, full ? 13 : 5, CANVAS_SIZE, &big_dsc, num);
 
     rotate_canvas(canvas, cbuf);
 }
