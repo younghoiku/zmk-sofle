@@ -239,11 +239,9 @@ static void zmk_rgb_underglow_apply_indicators(void) {
     }
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
-    /* Caps Lock: white when on, dark when off */
+    /* Caps Lock: white while on (overrides whatever is on that pixel), untouched when off */
     if (zmk_hid_indicators_get_current_profile() & BIT(HID_USAGE_LED_CAPS_LOCK - 1)) {
         ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL, 0, 0, 100);
-    } else {
-        ind_off(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL);
     }
 #endif
 
