@@ -30,6 +30,7 @@
     (IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) || !IS_ENABLED(CONFIG_ZMK_SPLIT))
 #define RGB_IND_CENTRAL 1
 #include <zmk/keymap.h>
+bool zmk_caps_word_is_active(void); /* behavior_caps_word.c */
 #if IS_ENABLED(CONFIG_ZMK_BLE)
 #include <zmk/ble.h>
 #endif
@@ -251,6 +252,10 @@ static void zmk_rgb_underglow_apply_indicators(void) {
         ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL, 0, 0, 100);
     }
 #endif
+    /* Caps Word: same white while active */
+    if (zmk_caps_word_is_active()) {
+        ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL, 0, 0, 100);
+    }
 
 #if IS_ENABLED(CONFIG_ZMK_BLE)
     /* BT profile colour; blinks while the active profile is not connected */
