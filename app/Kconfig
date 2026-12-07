@@ -282,6 +282,32 @@ menuconfig ZMK_RGB_UNDERGLOW
 
 if ZMK_RGB_UNDERGLOW
 
+config ZMK_RGB_UNDERGLOW_INDICATORS
+    bool "Overlay status indicators (layer, caps lock, BT profile) on single pixels"
+
+if ZMK_RGB_UNDERGLOW_INDICATORS
+
+config ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL
+    int "Pixel index for the layer indicator (-1 = none)"
+    default -1
+
+config ZMK_RGB_UNDERGLOW_IND_LAYER_MASK
+    hex "Layers that turn the layer indicator red"
+    default 0x0
+
+config ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL
+    int "Pixel index for the caps lock indicator (-1 = none)"
+    default -1
+
+config ZMK_RGB_UNDERGLOW_IND_BT_PIXEL
+    int "Pixel index for the BT profile indicator (-1 = none)"
+    default -1
+
+endif
+
+config ZMK_RGB_UNDERGLOW_PIXEL_TEST
+    bool "Walk a single lit pixel along the strip to find the LED order"
+
 config ZMK_RGB_UNDERGLOW_EXT_POWER
     bool "RGB underglow toggling also controls external power"
 

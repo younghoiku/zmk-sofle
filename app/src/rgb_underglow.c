@@ -26,6 +26,19 @@
 #include <zmk/events/usb_conn_state_changed.h>
 #include <zmk/workqueue.h>
 
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_INDICATORS) &&                                            \
+    (IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) || !IS_ENABLED(CONFIG_ZMK_SPLIT))
+#define RGB_IND_CENTRAL 1
+#include <zmk/keymap.h>
+#if IS_ENABLED(CONFIG_ZMK_BLE)
+#include <zmk/ble.h>
+#endif
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#include <zmk/hid_indicators.h>
+#include <dt-bindings/zmk/hid_usage.h>
+#endif
+#endif
+
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #if !DT_HAS_CHOSEN(zmk_underglow)
@@ -175,6 +188,88 @@ static void zmk_rgb_underglow_effect_swirl(void) {
     state.animation_step = state.animation_step % HUE_MAX;
 }
 
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_PIXEL_TEST)
+/* LED order test: one pixel walks along the chain, ~0.6 s per step.
+ * Colour tells the tens digit: 0-9 red, 10-19 green, 20-29 blue, 30+ white. */
+static uint16_t pixel_test_tick;
+static void zmk_rgb_underglow_pixel_test(void) {
+    int idx = (pixel_test_tick / 12) % STRIP_NUM_PIXELS;
+    pixel_test_tick++;
+    for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
+        pixels[i] = (struct led_rgb){r : 0, g : 0, b : 0};
+    }
+    static const struct led_rgb tens[] = {
+        {r : 120, g : 0, b : 0}, {r : 0, g : 120, b : 0}, {r : 0, g : 0, b : 120}, {r : 90, g : 90, b : 90}};
+    pixels[idx] = tens[MIN(idx / 10, 3)];
+}
+#endif
+
+#if defined(RGB_IND_CENTRAL)
+static uint16_t ind_blink;
+
+static void ind_set(int pixel, uint16_t h, uint8_t s, uint8_t b_pct) {
+    if (pixel < 0 || pixel >= STRIP_NUM_PIXELS) {
+        return;
+    }
+    struct zmk_led_hsb hsb = {h : h, s : s, b : (uint8_t)(state.color.b * b_pct / 100)};
+    pixels[pixel] = hsb_to_rgb(hsb_scale_zero_max(hsb));
+}
+
+static void ind_off(int pixel) {
+    if (pixel >= 0 && pixel < STRIP_NUM_PIXELS) {
+        pixels[pixel] = (struct led_rgb){r : 0, g : 0, b : 0};
+    }
+}
+
+static void zmk_rgb_underglow_apply_indicators(void) {
+    ind_blink++;
+
+    /* Layer: red while any layer in the mask is active, green otherwise */
+    if (CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL >= 0) {
+        bool hit = false;
+        for (int l = 0; l < 32; l++) {
+            if ((CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_MASK & BIT(l)) && zmk_keymap_layer_active(l)) {
+                hit = true;
+                break;
+            }
+        }
+        ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL, hit ? 0 : 120, 100, 100);
+    }
+
+#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+    /* Caps Lock: white when on, dark when off */
+    if (zmk_hid_indicators_get_current_profile() & BIT(HID_USAGE_LED_CAPS_LOCK - 1)) {
+        ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL, 0, 0, 100);
+    } else {
+        ind_off(CONFIG_ZMK_RGB_UNDERGLOW_IND_CAPS_PIXEL);
+    }
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_BLE)
+    /* BT profile colour; blinks while the active profile is not connected */
+    static const struct {
+        uint16_t h;
+        uint8_t s;
+        uint8_t b;
+    } bt[] = {
+        {0, 0, 100},    /* 1 white */
+        {45, 90, 100},  /* 2 mustard */
+        {355, 100, 55}, /* 3 dark red */
+        {275, 85, 100}, /* 4 purple */
+        {225, 100, 100} /* 5 blue */
+    };
+    int p = zmk_ble_active_profile_index();
+    if (p >= 0 && p < ARRAY_SIZE(bt)) {
+        if (!zmk_ble_active_profile_is_connected() && ((ind_blink / 10) % 2)) {
+            ind_off(CONFIG_ZMK_RGB_UNDERGLOW_IND_BT_PIXEL);
+        } else {
+            ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_BT_PIXEL, bt[p].h, bt[p].s, bt[p].b);
+        }
+    }
+#endif
+}
+#endif
+
 static void zmk_rgb_underglow_tick(struct k_work *work) {
     switch (state.current_effect) {
     case UNDERGLOW_EFFECT_SOLID:
@@ -190,6 +285,13 @@ static void zmk_rgb_underglow_tick(struct k_work *work) {
         zmk_rgb_underglow_effect_swirl();
         break;
     }
+
+#if defined(RGB_IND_CENTRAL)
+    zmk_rgb_underglow_apply_indicators();
+#endif
+#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_PIXEL_TEST)
+    zmk_rgb_underglow_pixel_test();
+#endif
 
     int err = led_strip_update_rgb(led_strip, pixels, STRIP_NUM_PIXELS);
     if (err < 0) {
