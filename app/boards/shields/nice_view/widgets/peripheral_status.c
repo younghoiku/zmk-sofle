@@ -6,6 +6,7 @@
  */
 
 #include <zephyr/kernel.h>
+#include <stdio.h>
 #include <zephyr/random/random.h>
 
 #include <zephyr/logging/log.h>
@@ -45,6 +46,13 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
 
     // Draw battery
     draw_battery(canvas, state);
+
+    // Battery percentage under the icon
+    char pct[8];
+    snprintf(pct, sizeof(pct), "%d%%", (int)state->battery);
+    lv_draw_label_dsc_t pct_dsc;
+    init_label_dsc(&pct_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_LEFT);
+    lv_canvas_draw_text(canvas, 0, 20, CANVAS_SIZE, &pct_dsc, pct);
 
     // Draw output status
     lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc,
