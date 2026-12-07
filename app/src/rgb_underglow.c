@@ -213,8 +213,10 @@ static void ind_set(int pixel, uint16_t h, uint8_t s, uint8_t b_pct) {
     if (pixel < 0 || pixel >= STRIP_NUM_PIXELS) {
         return;
     }
-    struct zmk_led_hsb hsb = {h : h, s : s, b : (uint8_t)(state.color.b * b_pct / 100)};
-    pixels[pixel] = hsb_to_rgb(hsb_scale_zero_max(hsb));
+    /* Fixed brightness, independent of the user's underglow colour/brightness */
+    struct zmk_led_hsb hsb = {
+        h : h, s : s, b : (uint8_t)(CONFIG_ZMK_RGB_UNDERGLOW_IND_BRT * b_pct / 100)};
+    pixels[pixel] = hsb_to_rgb(hsb);
 }
 
 static void ind_off(int pixel) {
@@ -226,7 +228,7 @@ static void ind_off(int pixel) {
 static void zmk_rgb_underglow_apply_indicators(void) {
     ind_blink++;
 
-    /* Layer: red while any layer in the mask is active, green otherwise */
+    /* Layer: red while any layer in the mask is active, slow rainbow otherwise */
     if (CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL >= 0) {
         bool hit = false;
         for (int l = 0; l < 32; l++) {
@@ -235,7 +237,12 @@ static void zmk_rgb_underglow_apply_indicators(void) {
                 break;
             }
         }
-        ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL, hit ? 0 : 120, 100, 100);
+        if (hit) {
+            ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL, 0, 100, 100);
+        } else {
+            /* 50 ms tick x 3 deg = one full rainbow every ~6 s */
+            ind_set(CONFIG_ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL, (ind_blink * 3) % HUE_MAX, 100, 100);
+        }
     }
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)

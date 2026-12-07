@@ -287,6 +287,11 @@ config ZMK_RGB_UNDERGLOW_INDICATORS
 
 if ZMK_RGB_UNDERGLOW_INDICATORS
 
+config ZMK_RGB_UNDERGLOW_IND_BRT
+    int "Indicator brightness (0-100), independent of underglow brightness"
+    default 60
+    range 0 100
+
 config ZMK_RGB_UNDERGLOW_IND_LAYER_PIXEL
     int "Pixel index for the layer indicator (-1 = none)"
     default -1
