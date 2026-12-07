@@ -189,17 +189,19 @@ static void zmk_rgb_underglow_effect_swirl(void) {
 }
 
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_PIXEL_TEST)
-/* LED order test: one pixel walks along the chain, ~0.6 s per step.
+/* LED order test: one bright pixel walks along a dim white strip, ~1.2 s per step.
  * Colour tells the tens digit: 0-9 red, 10-19 green, 20-29 blue, 30+ white. */
 static uint16_t pixel_test_tick;
 static void zmk_rgb_underglow_pixel_test(void) {
-    int idx = (pixel_test_tick / 12) % STRIP_NUM_PIXELS;
+    int idx = (pixel_test_tick / 24) % STRIP_NUM_PIXELS;
     pixel_test_tick++;
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
-        pixels[i] = (struct led_rgb){r : 0, g : 0, b : 0};
+        pixels[i] = (struct led_rgb){r : 6, g : 6, b : 6};
     }
-    static const struct led_rgb tens[] = {
-        {r : 120, g : 0, b : 0}, {r : 0, g : 120, b : 0}, {r : 0, g : 0, b : 120}, {r : 90, g : 90, b : 90}};
+    static const struct led_rgb tens[] = {{r : 255, g : 0, b : 0},
+                                          {r : 0, g : 255, b : 0},
+                                          {r : 0, g : 0, b : 255},
+                                          {r : 255, g : 255, b : 255}};
     pixels[idx] = tens[MIN(idx / 10, 3)];
 }
 #endif
