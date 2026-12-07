@@ -47,18 +47,32 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
     // Draw battery
     draw_battery(canvas, state);
 
-    // Battery percentage under the icon
-    char pct[8];
-    snprintf(pct, sizeof(pct), "%d%%", (int)state->battery);
-    lv_draw_label_dsc_t pct_dsc;
-    init_label_dsc(&pct_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_LEFT);
-    lv_canvas_draw_text(canvas, 0, 20, CANVAS_SIZE, &pct_dsc, pct);
-
     // Draw output status
     lv_canvas_draw_text(canvas, 0, 0, CANVAS_SIZE, &label_dsc,
                         state->connected ? LV_SYMBOL_WIFI : LV_SYMBOL_CLOSE);
 
     // Rotate canvas
+    rotate_canvas(canvas, cbuf);
+}
+
+/* Big battery number (replaces the decorative art) */
+static void draw_mid(lv_obj_t *widget, lv_color_t cbuf[], const struct status_state *state) {
+    lv_obj_t *canvas = lv_obj_get_child(widget, 1);
+
+    lv_draw_rect_dsc_t rect_black_dsc;
+    init_rect_dsc(&rect_black_dsc, LVGL_BACKGROUND);
+    lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &rect_black_dsc);
+
+    char num[8];
+    snprintf(num, sizeof(num), "%d", (int)state->battery);
+    lv_draw_label_dsc_t big_dsc;
+    init_label_dsc(&big_dsc, LVGL_FOREGROUND, &lv_font_montserrat_40, LV_TEXT_ALIGN_CENTER);
+    lv_canvas_draw_text(canvas, 0, 6, CANVAS_SIZE, &big_dsc, num);
+
+    lv_draw_label_dsc_t pct_dsc;
+    init_label_dsc(&pct_dsc, LVGL_FOREGROUND, &lv_font_montserrat_16, LV_TEXT_ALIGN_CENTER);
+    lv_canvas_draw_text(canvas, 0, 50, CANVAS_SIZE, &pct_dsc, "%");
+
     rotate_canvas(canvas, cbuf);
 }
 
@@ -71,6 +85,7 @@ static void set_battery_status(struct zmk_widget_status *widget,
     widget->state.battery = state.level;
 
     draw_top(widget->obj, widget->cbuf, &widget->state);
+    draw_mid(widget->obj, widget->cbuf2, &widget->state);
 }
 
 static void battery_status_update_cb(struct battery_status_state state) {
@@ -122,10 +137,9 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_obj_align(top, LV_ALIGN_TOP_RIGHT, 0, 0);
     lv_canvas_set_buffer(top, widget->cbuf, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
-    lv_obj_t *art = lv_img_create(widget->obj);
-    bool random = sys_rand32_get() & 1;
-    lv_img_set_src(art, random ? &balloon : &mountain);
-    lv_obj_align(art, LV_ALIGN_TOP_LEFT, 0, 0);
+    lv_obj_t *mid = lv_canvas_create(widget->obj);
+    lv_obj_align(mid, LV_ALIGN_TOP_RIGHT, -CANVAS_SIZE, 0);
+    lv_canvas_set_buffer(mid, widget->cbuf2, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
