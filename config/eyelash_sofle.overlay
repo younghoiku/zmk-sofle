@@ -1,4 +1,0 @@
-/* [led-test] 보드 정의가 두 군데라 여기서 LED 개수를 확실히 덮어씀 */
-&led_strip {
-    chain-length = <40>;
-};
