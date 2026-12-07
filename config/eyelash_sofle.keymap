@@ -30,6 +30,11 @@
 
 &soft_off { hold-time-ms = <2000>; };
 
+// Caps Word: 단어 하나만 대문자, 스페이스·문장부호에서 자동 해제 (숫자·_·- 는 이어감)
+&caps_word {
+    continue-list = <UNDERSCORE MINUS BACKSPACE DELETE>;
+};
+
 / {
     behaviors {
         td_rgb: td_rgb {
@@ -158,7 +163,7 @@
             display-name = "FN";
             bindings = <
 &kp GRAVE   &kp F1        &kp F2         &kp F3        &kp F4        &kp F5        &none  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10 &kp F11
-&kp CAPS    &bt_s0      &bt_s1       &bt_s2      &bt_s3      &bt_s4      &none  &trans  &trans  &trans  &trans  &trans  &kp F12
+&caps_word  &bt_s0      &bt_s1       &bt_s2      &bt_s3      &bt_s4      &none  &trans  &trans  &trans  &trans  &trans  &kp F12
 &trans      &bt BT_CLR    &bt BT_CLR_ALL &out OUT_USB  &out OUT_BLE  &trans        &none  &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &td_rgb
 &trans      &sys_reset    &trans         &bootloader   &trans        &trans        &none  &trans  &trans  &sys_reset &soft_off &bootloader &trans
 &trans      &trans        &trans         &trans        &trans        &trans        &none  &trans  &trans  &trans  &trans  &trans
