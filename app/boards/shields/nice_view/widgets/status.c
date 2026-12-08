@@ -13,6 +13,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/battery.h>
 #include <zmk/display.h>
 #include "status.h"
+#include "tall_digits.h"
 #include <zmk/events/usb_conn_state_changed.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/battery_state_changed.h>
@@ -27,6 +28,38 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/wpm.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
+
+/* Battery overlay: while this layer is held (SPCFN = space hold), the whole screen
+ * shows both halves' battery as big digits: L on top, R below. */
+#ifndef NICE_VIEW_BATTERY_LAYER
+#define NICE_VIEW_BATTERY_LAYER 3
+#endif
+#define OVL_W 160
+static int periph_battery = -1; /* -1 = unknown / not connected */
+
+static void draw_battery_overlay(struct zmk_widget_status *widget) {
+    lv_obj_t *canvas = lv_obj_get_child(widget->obj, 3);
+    bool show = zmk_keymap_layer_active(NICE_VIEW_BATTERY_LAYER);
+    if (!show) {
+        lv_obj_add_flag(canvas, LV_OBJ_FLAG_HIDDEN);
+        return;
+    }
+    lv_color_t *buf = widget->cbuf4;
+    tall_clear(buf, OVL_W);
+    /* top half: left (this) half */
+    tall_blit(buf, OVL_W, &tall_lbl[0], 3, 7);
+    tall_number(buf, OVL_W, widget->state.battery, tall_mid, tall_mid_s, 14, 54, 7, 3);
+    /* divider at portrait y = 80 */
+    lv_color_t fg = LVGL_FOREGROUND;
+    for (int x = 4; x < 64; x++) {
+        buf[x * OVL_W + (OVL_W - 1 - 80)] = fg;
+    }
+    /* bottom half: right (peripheral) half */
+    tall_blit(buf, OVL_W, &tall_lbl[1], 3, 87);
+    tall_number(buf, OVL_W, periph_battery, tall_mid, tall_mid_s, 14, 54, 87, 3);
+    lv_obj_clear_flag(canvas, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_invalidate(canvas);
+}
 
 struct output_status_state {
     struct zmk_endpoint_instance selected_endpoint;
@@ -213,6 +246,7 @@ static void set_battery_status(struct zmk_widget_status *widget,
     widget->state.battery = state.level;
 
     draw_top(widget->obj, widget->cbuf, &widget->state);
+    draw_battery_overlay(widget);
 }
 
 static void battery_status_update_cb(struct battery_status_state state) {
@@ -289,6 +323,7 @@ static void set_layer_status(struct zmk_widget_status *widget, struct layer_stat
     widget->state.layer_label = state.label;
 
     draw_bottom(widget->obj, widget->cbuf3, &widget->state);
+    draw_battery_overlay(widget);
 }
 
 static void layer_status_update_cb(struct layer_status_state state) {
@@ -329,6 +364,31 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_wpm_status, struct wpm_status_state, wpm_stat
                             wpm_status_get_state)
 ZMK_SUBSCRIPTION(widget_wpm_status, zmk_wpm_state_changed);
 
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+struct periph_battery_state {
+    int level;
+};
+
+static void periph_battery_update_cb(struct periph_battery_state state) {
+    periph_battery = state.level;
+    struct zmk_widget_status *widget;
+    SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { draw_battery_overlay(widget); }
+}
+
+static struct periph_battery_state periph_battery_get_state(const zmk_event_t *eh) {
+    const struct zmk_peripheral_battery_state_changed *ev =
+        eh ? as_zmk_peripheral_battery_state_changed(eh) : NULL;
+    if (ev == NULL || ev->source != 0) {
+        return (struct periph_battery_state){.level = periph_battery};
+    }
+    return (struct periph_battery_state){.level = ev->state_of_charge};
+}
+
+ZMK_DISPLAY_WIDGET_LISTENER(widget_periph_battery, struct periph_battery_state,
+                            periph_battery_update_cb, periph_battery_get_state)
+ZMK_SUBSCRIPTION(widget_periph_battery, zmk_peripheral_battery_state_changed);
+#endif
+
 int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     widget->obj = lv_obj_create(parent);
     lv_obj_set_size(widget->obj, 160, 68);
@@ -341,12 +401,19 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_obj_t *bottom = lv_canvas_create(widget->obj);
     lv_obj_align(bottom, LV_ALIGN_TOP_LEFT, -44, 0);
     lv_canvas_set_buffer(bottom, widget->cbuf3, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
+    lv_obj_t *overlay = lv_canvas_create(widget->obj);
+    lv_obj_align(overlay, LV_ALIGN_TOP_LEFT, 0, 0);
+    lv_canvas_set_buffer(overlay, widget->cbuf4, OVL_W, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
+    lv_obj_add_flag(overlay, LV_OBJ_FLAG_HIDDEN);
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
     widget_output_status_init();
     widget_layer_status_init();
     widget_wpm_status_init();
+#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+    widget_periph_battery_init();
+#endif
 
     return 0;
 }

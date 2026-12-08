@@ -23,6 +23,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/ble.h>
 
 #include "peripheral_status.h"
+#include "tall_digits.h"
 
 LV_IMG_DECLARE(balloon);
 LV_IMG_DECLARE(mountain);
@@ -57,48 +58,12 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
     rotate_canvas(canvas, cbuf);
 }
 
-/* Big battery number (replaces the decorative art).
- * Pre-rendered tall digits are written straight into a landscape canvas, already
- * rotated: portrait (x, y) -> landscape (NUM_W - 1 - (y - NUM_Y0), x). */
-extern const uint8_t tall_digits_30[10][128 * 4];
-extern const uint8_t tall_digits_21[2][128 * 3];
-#define DIGIT_H 128
-
-static void blit_digit(lv_color_t *buf, const uint8_t *g, int cell, int px0) {
-    int stride = (cell + 7) / 8;
-    lv_color_t fg = LVGL_FOREGROUND;
-    for (int r = 0; r < DIGIT_H; r++) {
-        int lx = NUM_W - 1 - r; /* landscape column */
-        for (int c = 0; c < cell; c++) {
-            if (g[r * stride + c / 8] & (0x80 >> (c % 8))) {
-                buf[(px0 + c) * NUM_W + lx] = fg;
-            }
-        }
-    }
-}
-
+/* Big battery number (replaces the decorative art): procedural tall digits,
+ * 0.5 mm (3 px) apart, filling the screen below the status icons. */
 static void draw_mid(lv_obj_t *widget, lv_color_t cbuf[], const struct status_state *state) {
     lv_obj_t *canvas = lv_obj_get_child(widget, 1);
-    lv_color_t bg = LVGL_BACKGROUND;
-    for (int i = 0; i < NUM_W * CANVAS_SIZE; i++) {
-        cbuf[i] = bg;
-    }
-
-    int v = state->battery;
-    if (v < 0) v = 0;
-    if (v > 100) v = 100;
-    if (v == 100) {
-        int x0 = (CANVAS_SIZE - 63) / 2; /* "100": 3 x 21 px */
-        blit_digit(cbuf, tall_digits_21[1], 21, x0);
-        blit_digit(cbuf, tall_digits_21[0], 21, x0 + 21);
-        blit_digit(cbuf, tall_digits_21[0], 21, x0 + 42);
-    } else if (v >= 10) {
-        int x0 = (CANVAS_SIZE - 60) / 2;
-        blit_digit(cbuf, tall_digits_30[v / 10], 30, x0);
-        blit_digit(cbuf, tall_digits_30[v % 10], 30, x0 + 30);
-    } else {
-        blit_digit(cbuf, tall_digits_30[v], 30, (CANVAS_SIZE - 30) / 2);
-    }
+    tall_clear(cbuf, NUM_W);
+    tall_number(cbuf, NUM_W, state->battery, tall_big, tall_big_s, 0, CANVAS_SIZE, 0, 3);
     lv_obj_invalidate(canvas);
 }
 
