@@ -2,7 +2,6 @@
 #pragma once
 #include <stdint.h>
 #include <lvgl.h>
-#include "util.h"
 
 struct tall_glyph {
     uint8_t w, h;
