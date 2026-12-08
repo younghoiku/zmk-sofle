@@ -11,11 +11,15 @@
 #include <zephyr/kernel.h>
 #include "util.h"
 
+/* battery-number canvas: landscape width = portrait height below the icons */
+#define NUM_W 132
+#define NUM_Y0 28
+
 struct zmk_widget_status {
     sys_snode_t node;
     lv_obj_t *obj;
     lv_color_t cbuf[CANVAS_SIZE * CANVAS_SIZE];
-    lv_color_t cbuf2[CANVAS_SIZE * CANVAS_SIZE];
+    lv_color_t cbuf2[NUM_W * CANVAS_SIZE];
     struct status_state state;
 };
 

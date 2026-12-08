@@ -26,8 +26,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 LV_IMG_DECLARE(balloon);
 LV_IMG_DECLARE(mountain);
-LV_FONT_DECLARE(bebas_80);
-LV_FONT_DECLARE(bebas_56);
+
+
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
@@ -57,23 +57,49 @@ static void draw_top(lv_obj_t *widget, lv_color_t cbuf[], const struct status_st
     rotate_canvas(canvas, cbuf);
 }
 
-/* Big battery number (replaces the decorative art) */
+/* Big battery number (replaces the decorative art).
+ * Pre-rendered tall digits are written straight into a landscape canvas, already
+ * rotated: portrait (x, y) -> landscape (NUM_W - 1 - (y - NUM_Y0), x). */
+extern const uint8_t tall_digits_30[10][128 * 4];
+extern const uint8_t tall_digits_21[2][128 * 3];
+#define DIGIT_H 128
+
+static void blit_digit(lv_color_t *buf, const uint8_t *g, int cell, int px0) {
+    int stride = (cell + 7) / 8;
+    lv_color_t fg = LVGL_FOREGROUND;
+    for (int r = 0; r < DIGIT_H; r++) {
+        int lx = NUM_W - 1 - r; /* landscape column */
+        for (int c = 0; c < cell; c++) {
+            if (g[r * stride + c / 8] & (0x80 >> (c % 8))) {
+                buf[(px0 + c) * NUM_W + lx] = fg;
+            }
+        }
+    }
+}
+
 static void draw_mid(lv_obj_t *widget, lv_color_t cbuf[], const struct status_state *state) {
     lv_obj_t *canvas = lv_obj_get_child(widget, 1);
+    lv_color_t bg = LVGL_BACKGROUND;
+    for (int i = 0; i < NUM_W * CANVAS_SIZE; i++) {
+        cbuf[i] = bg;
+    }
 
-    lv_draw_rect_dsc_t rect_black_dsc;
-    init_rect_dsc(&rect_black_dsc, LVGL_BACKGROUND);
-    lv_canvas_draw_rect(canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE, &rect_black_dsc);
-
-    /* Tall condensed digits (Bebas Neue): 2 digits at 80 px, "100" at 56 px to fit 68 px */
-    char num[8];
-    snprintf(num, sizeof(num), "%d", (int)state->battery);
-    bool full = state->battery >= 100;
-    lv_draw_label_dsc_t big_dsc;
-    init_label_dsc(&big_dsc, LVGL_FOREGROUND, full ? &bebas_56 : &bebas_80, LV_TEXT_ALIGN_CENTER);
-    lv_canvas_draw_text(canvas, 0, full ? 13 : 5, CANVAS_SIZE, &big_dsc, num);
-
-    rotate_canvas(canvas, cbuf);
+    int v = state->battery;
+    if (v < 0) v = 0;
+    if (v > 100) v = 100;
+    if (v == 100) {
+        int x0 = (CANVAS_SIZE - 63) / 2; /* "100": 3 x 21 px */
+        blit_digit(cbuf, tall_digits_21[1], 21, x0);
+        blit_digit(cbuf, tall_digits_21[0], 21, x0 + 21);
+        blit_digit(cbuf, tall_digits_21[0], 21, x0 + 42);
+    } else if (v >= 10) {
+        int x0 = (CANVAS_SIZE - 60) / 2;
+        blit_digit(cbuf, tall_digits_30[v / 10], 30, x0);
+        blit_digit(cbuf, tall_digits_30[v % 10], 30, x0 + 30);
+    } else {
+        blit_digit(cbuf, tall_digits_30[v], 30, (CANVAS_SIZE - 30) / 2);
+    }
+    lv_obj_invalidate(canvas);
 }
 
 static void set_battery_status(struct zmk_widget_status *widget,
@@ -138,8 +164,8 @@ int zmk_widget_status_init(struct zmk_widget_status *widget, lv_obj_t *parent) {
     lv_canvas_set_buffer(top, widget->cbuf, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
     lv_obj_t *mid = lv_canvas_create(widget->obj);
-    lv_obj_align(mid, LV_ALIGN_TOP_RIGHT, -CANVAS_SIZE, 0);
-    lv_canvas_set_buffer(mid, widget->cbuf2, CANVAS_SIZE, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
+    lv_obj_align(mid, LV_ALIGN_TOP_LEFT, 0, 0);
+    lv_canvas_set_buffer(mid, widget->cbuf2, NUM_W, CANVAS_SIZE, LV_IMG_CF_TRUE_COLOR);
 
     sys_slist_append(&widgets, &widget->node);
     widget_battery_status_init();
