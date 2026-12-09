@@ -54,7 +54,7 @@ layers:
   - {t: /, s: '?'}
   - {t: '[', s: '{'}
   - $$mdi:volume-off$$
-  - $$mdi:apple-keyboard-control$$
+  - {t: 390M, h: '$$mdi:apple-keyboard-control$$'}
   - $$mdi:apple-keyboard-option$$
   - LGUI
   - $$mdi:keyboard-space$$
@@ -130,6 +130,71 @@ layers:
   - 390S
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
+  390M:
+  - '&moakp ESC'
+  - '&moa MOA_N1'
+  - '&moa MOA_N2'
+  - '&moa MOA_N3'
+  - '&moa MOA_N4'
+  - '&moa MOA_N5'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moa MOA_N6'
+  - '&moa MOA_N7'
+  - '&moa MOA_N8'
+  - '&moa MOA_N9'
+  - '&moa MOA_N0'
+  - '&moakp MINUS'
+  - '&moakp TAB'
+  - '&moa MOA_JS'
+  - '&moa MOA_JR'
+  - '&moa MOA_VYEO'
+  - '&moa MOA_VAE'
+  - '&moa MOA_VEO'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moa MOA_CR'
+  - '&moa MOA_CD'
+  - '&moa MOA_CM'
+  - '&moa MOA_CC'
+  - '&moa MOA_CP'
+  - '&moakp BSPC'
+  - '&moakp LCTRL'
+  - '&moa MOA_JO'
+  - '&moa MOA_JN'
+  - '&moa MOA_VI'
+  - '&moa MOA_VA'
+  - '&moa MOA_VEU'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moa MOA_CN'
+  - '&moa MOA_CO'
+  - '&moa MOA_CG'
+  - '&moa MOA_CJ'
+  - '&moa MOA_CB'
+  - '&moa MOA_CT'
+  - 390S
+  - '&moa MOA_JM'
+  - '&moa MOA_JG'
+  - '&moa MOA_VE'
+  - '&moa MOA_VO'
+  - '&moa MOA_VU'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moa MOA_CS'
+  - '&moa MOA_CH'
+  - '&moakp COMMA'
+  - '&moakp DOT'
+  - '&moa MOA_SL'
+  - '&moakp LBKT'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: 390M, h: M-SET}
+  - '&moakp LALT'
+  - '&moakp LGUI'
+  - '&moa MOA_T1'
+  - '&moa MOA_T2'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moa MOA_GY'
+  - {t: '&moa MOA_SPACE', h: SPCFN}
+  - 390S
+  - '&moakp DEL'
+  - FN
   390S:
   - '~'
   - W
@@ -325,6 +390,71 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   - {type: held}
+  M-SET:
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moatm 30'
+  - '&moatm 40'
+  - '&moatm 50'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moatm 60'
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {type: held}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
+  - {t: '$$mdi:transfer$$', type: trans}
 combos:
 - p: [14, 28, 40]
   k: '&soft_off'
