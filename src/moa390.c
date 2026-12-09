@@ -32,7 +32,7 @@ static uint32_t char_to_code(char c) {
         return A + (c - 'a');
     }
     if (c >= 'A' && c <= 'Z') {
-        return LS(A + (c - 'A'));
+        return LS((A + (c - 'A')));
     }
     if (c == ' ') {
         return SPACE;
