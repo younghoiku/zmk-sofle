@@ -1,4 +1,5 @@
 DT_COMPAT_ZMK_BEHAVIOR_SEBEOL_DOUBLE := zmk,behavior-sebeol-double
+DT_COMPAT_ZMK_BEHAVIOR_MOA390 := zmk,behavior-moa390
 
 config ZMK_SEBEOL390
     bool "Sebeol 390 helpers (double-tap ssangjaeum, iPad hangul layer)"
@@ -19,3 +20,12 @@ config ZMK_SEBEOL390_IPAD_PROFILE
     default 2
 
 endif
+
+config ZMK_MOA390
+    bool "390M chord input (moachigi)"
+    default $(dt_compat_enabled,$(DT_COMPAT_ZMK_BEHAVIOR_MOA390))
+
+config ZMK_MOA390_TIMEOUT_MS
+    int "390M chord timer (ms)"
+    default 40
+    depends on ZMK_MOA390

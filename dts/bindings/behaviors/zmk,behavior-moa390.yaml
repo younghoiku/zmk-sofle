@@ -1,0 +1,3 @@
+description: 390M chord key (param1 = key id from dt-bindings/moa390.h)
+compatible: "zmk,behavior-moa390"
+include: one_param.yaml

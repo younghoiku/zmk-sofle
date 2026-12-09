@@ -1,0 +1,3 @@
+description: Key press that first flushes pending 390M chords (param1 = keycode)
+compatible: "zmk,behavior-moa390-kp"
+include: one_param.yaml
