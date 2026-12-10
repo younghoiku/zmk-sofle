@@ -119,7 +119,15 @@ void moa_init(moa_emit_fn emit, void *ctx) {
 
 void moa_set_timeout(int ms) { timeout_ms = ms; }
 int moa_get_timeout(void) { return timeout_ms; }
-bool moa_busy(void) { return buf != 0 || pend_cho >= 0; }
+static uint64_t sq_group, sq_held;
+static int sq_role = -1;
+static uint8_t sq_order[8];
+static int sq_n;
+static uint32_t sq_idx, sq_last_idx;     /* 이어치기 키 누름 번호 */
+static int sq_prev_cho_id = -1;           /* 연타 쌍자음: 바로 앞 묶음이 첫소리 키 하나였나 */
+static uint32_t sq_prev_cho_idx;
+
+bool moa_busy(void) { return buf != 0 || pend_cho >= 0 || sq_group != 0; }
 
 static void flush_pending(void) {
     if (pend_cho >= 0) {
@@ -202,15 +210,22 @@ static void flush_chord(void) {
     }
 }
 
+static void seq_flush(void);
+
 void moa_flush_all(void) {
+    seq_flush();
     flush_chord();
     flush_pending();
 }
 
-void moa_break(void) { open_syl = false; }
+void moa_break(void) {
+    open_syl = false;
+    sq_prev_cho_id = -1;
+}
 
 void moa_press(uint8_t id, int64_t t) {
     if (id == MOA_SPACE) {
+        seq_flush();
         if (buf) {
             space_after = true; /* 글자 묶음과 같이: 글자 뒤에 띄운다 */
         } else {
@@ -241,5 +256,114 @@ void moa_release(uint8_t id, int64_t t) {
     held &= ~B(id);
     if (buf && !(held & buf)) {
         flush_chord();
+    }
+}
+
+/* ================= 이어치기 (같은 역할 같이 누르기) ================= */
+
+static int role_of(uint8_t id) {
+    if (id <= MOA_N3) { return 2; }   /* 받침 */
+    if (id <= MOA_GY) { return 1; }   /* 모음 */
+    return 0;                         /* 첫소리 */
+}
+
+static int lookup_role(int role, uint64_t keys) {
+    if (role == 0) {
+        return lookup(CHO_T, NPAT(CHO_T), keys);
+    }
+    if (role == 1) {
+        if (keys & B(MOA_GY)) { keys = (keys & ~B(MOA_GY)) | B(MOA_SL); }
+        if (keys & B(MOA_N9)) { keys = (keys & ~B(MOA_N9)) | B(MOA_VU); }
+        return lookup(JUNG_T, NPAT(JUNG_T), keys);
+    }
+    if (keys & B(MOA_N1)) { keys = (keys & ~B(MOA_N1)) | B(MOA_T2); }
+    if (keys & B(MOA_N3)) { keys = (keys & ~B(MOA_N3)) | B(MOA_T1); }
+    return lookup(JONG_T, NPAT(JONG_T), keys);
+}
+
+static void out_jamo(int role, int j) {
+    if (role == 0) { out(CHO_K[j]); }
+    else if (role == 1) { out(JUNG_K[j]); }
+    else { out(JONG_K[j]); }
+}
+
+static const int8_t TENSE_OF[CHO_N] = {
+    [C_G] = C_GG, [C_D] = C_DD, [C_B] = C_BB, [C_S] = C_SS, [C_J] = C_JJ,
+    [C_GG] = -1, [C_N] = -1, [C_DD] = -1, [C_R] = -1, [C_M] = -1, [C_BB] = -1, [C_SS] = -1,
+    [C_O] = -1, [C_JJ] = -1, [C_CH] = -1, [C_K] = -1, [C_T] = -1, [C_P] = -1, [C_H] = -1};
+
+static void seq_flush(void) {
+    if (!sq_group) {
+        return;
+    }
+    uint64_t g = sq_group;
+    int role = sq_role, n = sq_n;
+    uint8_t first = sq_order[0];
+    sq_group = 0;
+    sq_n = 0;
+    sq_role = -1;
+
+    /* 겹모음 엄지만 혼자 = Enter */
+    if (g == B(MOA_GY)) {
+        out("\n");
+        sq_prev_cho_id = -1;
+        return;
+    }
+    int j = lookup_role(role, g);
+    if (j >= 0) {
+        /* 연타 쌍자음: 같은 첫소리 키 하나를 사이에 다른 키 없이 두 번 */
+        if (role == 0 && n == 1 && sq_prev_cho_id == first && sq_last_idx == sq_prev_cho_idx + 1 &&
+            TENSE_OF[j] >= 0) {
+            out("\b");
+            out(CHO_K[TENSE_OF[j]]);
+            sq_prev_cho_id = -1; /* 세 번째는 다시 홑자음부터 */
+            return;
+        }
+        out_jamo(role, j);
+        if (role == 0 && n == 1) {
+            sq_prev_cho_id = first;
+            sq_prev_cho_idx = sq_last_idx;
+        } else {
+            sq_prev_cho_id = -1;
+        }
+        return;
+    }
+    /* 표에 없는 묶음: 누른 순서대로 하나씩 (입력기가 겹모음·겹받침으로 조합) */
+    for (int i = 0; i < n; i++) {
+        int s = lookup_role(role, B(sq_order[i]));
+        if (s >= 0) {
+            out_jamo(role, s);
+        }
+    }
+    sq_prev_cho_id = -1;
+}
+
+void seq_press(uint8_t id, int64_t t) {
+    (void)t;
+    if (id > MOA_N0) {
+        return;
+    }
+    int role = role_of(id);
+    sq_idx++;
+    bool join = sq_group && !(sq_group & B(id)) && sq_role == role && sq_last_idx == sq_idx - 1 && (sq_group & sq_held) &&
+                sq_n < (int)sizeof(sq_order);
+    if (!join) {
+        seq_flush();
+        sq_role = role;
+    }
+    sq_group |= B(id);
+    sq_order[sq_n++] = id;
+    sq_held |= B(id);
+    sq_last_idx = sq_idx;
+}
+
+void seq_release(uint8_t id, int64_t t) {
+    (void)t;
+    if (id > MOA_N0) {
+        return;
+    }
+    sq_held &= ~B(id);
+    if (sq_group && !(sq_group & sq_held)) {
+        seq_flush();
     }
 }

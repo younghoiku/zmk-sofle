@@ -40,6 +40,9 @@ static uint32_t char_to_code(char c) {
     if (c == '\n') {
         return ENTER;
     }
+    if (c == '\b') {
+        return BACKSPACE;
+    }
     return 0;
 }
 
@@ -65,9 +68,12 @@ SYS_INIT(moa390_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 /* 층이 바뀌면 먼저 내보낸다 */
 static int moa_layer_listener(const zmk_event_t *eh) {
     const struct zmk_layer_state_changed *ev = as_zmk_layer_state_changed(eh);
-    if (ev != NULL && moa_busy()) {
-        emit_ts = ev->timestamp;
-        moa_flush_all();
+    if (ev != NULL) {
+        if (moa_busy()) {
+            emit_ts = ev->timestamp;
+            moa_flush_all();
+        }
+        moa_break();
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
@@ -99,6 +105,34 @@ static const struct behavior_driver_api moa_api = {
 
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
                         CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &moa_api);
+#endif
+#undef DT_DRV_COMPAT
+
+/* ---------- &seq (이어치기층) ---------- */
+#define DT_DRV_COMPAT zmk_behavior_moa390_seq
+#if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
+
+static int seq_pressed(struct zmk_behavior_binding *binding,
+                       struct zmk_behavior_binding_event event) {
+    emit_ts = event.timestamp;
+    seq_press((uint8_t)binding->param1, event.timestamp);
+    return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static int seq_released(struct zmk_behavior_binding *binding,
+                        struct zmk_behavior_binding_event event) {
+    emit_ts = event.timestamp;
+    seq_release((uint8_t)binding->param1, event.timestamp);
+    return ZMK_BEHAVIOR_OPAQUE;
+}
+
+static const struct behavior_driver_api seq_api = {
+    .binding_pressed = seq_pressed,
+    .binding_released = seq_released,
+};
+
+BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
+                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &seq_api);
 #endif
 #undef DT_DRV_COMPAT
 

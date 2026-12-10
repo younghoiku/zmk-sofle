@@ -83,6 +83,7 @@
 
         // 390M 모아치기
         moa: moa390 { compatible = "zmk,behavior-moa390"; #binding-cells = <1>; };
+        seq: moa390_seq { compatible = "zmk,behavior-moa390-seq"; #binding-cells = <1>; };
         moakp: moa390_kp { compatible = "zmk,behavior-moa390-kp"; #binding-cells = <1>; };
         moatm: moa390_timer { compatible = "zmk,behavior-moa390-timer"; #binding-cells = <1>; };
 
@@ -179,12 +180,13 @@
 
         hangul_layer {
             display-name = "390";
+            // 이어치기: 같은 역할 키를 사이에 다른 키 없이 겹쳐 누르면 같이 누르기 표대로 (받침 ㅆ = ㅇ+ㄴ 등)
             bindings = <
-&trans      &kp G   &kp LS(T) &kp Q   &kp Y     &kp B      &trans  &kp I   &kp LS(P)      &m_ml     &kp N    &kp Z     &trans
-&trans      &kp T   &kp F    &kp U    &kp O     &kp J      &trans  &kp F   &dbl E LS(E)   &kp A     &kp C    &kp V     &trans
-&trans      &kp D   &kp S    &kp L    &kp K     &kp M      &trans  &kp S   &kp D          &dbl R LS(R) &dbl W LS(W) &dbl Q LS(Q) &kp X
-&mo HSHIFT  &kp A   &kp R    &kp P    &kp H     &kp N      &trans  &dbl T LS(T) &kp G     &trans    &trans   &kp H     &trans
-&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &mo HSHIFT &trans  &trans
+&moakp ESC  &seq MOA_N1 &seq MOA_N2 &seq MOA_N3 &seq MOA_N4 &seq MOA_N5  &trans  &seq MOA_N6 &seq MOA_N7 &seq MOA_N8 &seq MOA_N9 &seq MOA_N0 &moakp MINUS
+&moakp TAB  &seq MOA_JS &seq MOA_JR &seq MOA_VYEO &seq MOA_VAE &seq MOA_VEO  &trans  &seq MOA_CR &seq MOA_CD &seq MOA_CM &seq MOA_CC &seq MOA_CP &moakp BSPC
+&moakp LCTRL &seq MOA_JO &seq MOA_JN &seq MOA_VI &seq MOA_VA &seq MOA_VEU  &trans  &seq MOA_CN &seq MOA_CO &seq MOA_CG &seq MOA_CJ &seq MOA_CB &seq MOA_CT
+&mo HSHIFT  &seq MOA_JM &seq MOA_JG &seq MOA_VE &seq MOA_VO &seq MOA_VU  &trans  &seq MOA_CS &seq MOA_CH &moakp COMMA &moakp DOT &seq MOA_SL &moakp LBKT
+&trans      &trans &moakp LALT &moakp LGUI &seq MOA_T1 &seq MOA_T2  &trans  &seq MOA_GY &moasp SPCFN MOA_SPACE &mo HSHIFT &moakp DEL &mo FN
             >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
