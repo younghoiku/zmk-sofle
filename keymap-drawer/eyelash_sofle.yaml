@@ -131,70 +131,70 @@ layers:
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
   '390':
+  - '&moakp ESC'
+  - '&seq MOA_N1'
+  - '&seq MOA_N2'
+  - '&seq MOA_N3'
+  - '&seq MOA_N4'
+  - '&seq MOA_N5'
   - {t: '$$mdi:transfer$$', type: trans}
-  - G
-  - Sft+T
-  - Q
-  - Y
-  - B
+  - '&seq MOA_N6'
+  - '&seq MOA_N7'
+  - '&seq MOA_N8'
+  - '&seq MOA_N9'
+  - '&seq MOA_N0'
+  - '&moakp MINUS'
+  - '&moakp TAB'
+  - '&seq MOA_JS'
+  - '&seq MOA_JR'
+  - '&seq MOA_VYEO'
+  - '&seq MOA_VAE'
+  - '&seq MOA_VEO'
   - {t: '$$mdi:transfer$$', type: trans}
-  - I
-  - Sft+P
-  - '&m_ml'
-  - N
-  - Z
+  - '&seq MOA_CR'
+  - '&seq MOA_CD'
+  - '&seq MOA_CM'
+  - '&seq MOA_CC'
+  - '&seq MOA_CP'
+  - '&moakp BSPC'
+  - '&moakp LCTRL'
+  - '&seq MOA_JO'
+  - '&seq MOA_JN'
+  - '&seq MOA_VI'
+  - '&seq MOA_VA'
+  - '&seq MOA_VEU'
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - T
-  - F
-  - U
-  - O
-  - J
-  - {t: '$$mdi:transfer$$', type: trans}
-  - F
-  - '&dbl E LS(E)'
-  - A
-  - C
-  - V
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - D
-  - S
-  - L
-  - K
-  - M
-  - {t: '$$mdi:transfer$$', type: trans}
-  - S
-  - D
-  - '&dbl R LS(R)'
-  - '&dbl W LS(W)'
-  - '&dbl Q LS(Q)'
-  - X
+  - '&seq MOA_CN'
+  - '&seq MOA_CO'
+  - '&seq MOA_CG'
+  - '&seq MOA_CJ'
+  - '&seq MOA_CB'
+  - '&seq MOA_CT'
   - 390S
-  - A
-  - R
-  - P
-  - H
-  - N
+  - '&seq MOA_JM'
+  - '&seq MOA_JG'
+  - '&seq MOA_VE'
+  - '&seq MOA_VO'
+  - '&seq MOA_VU'
   - {t: '$$mdi:transfer$$', type: trans}
-  - '&dbl T LS(T)'
-  - G
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - H
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&seq MOA_CS'
+  - '&seq MOA_CH'
+  - '&moakp COMMA'
+  - '&moakp DOT'
+  - '&seq MOA_SL'
+  - '&moakp LBKT'
   - {t: '$$mdi:transfer$$', type: trans}
   - {t: '$$mdi:transfer$$', type: trans}
+  - '&moakp LALT'
+  - '&moakp LGUI'
+  - '&seq MOA_T1'
+  - '&seq MOA_T2'
   - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&seq MOA_GY'
+  - {t: '&moa MOA_SPACE', h: SPCFN}
   - 390S
-  - {t: '$$mdi:transfer$$', type: trans}
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&moakp DEL'
+  - FN
   390M:
   - '&moakp ESC'
   - '&moa MOA_N1'
