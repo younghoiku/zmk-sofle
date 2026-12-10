@@ -2,7 +2,8 @@
  * younghoiku / Eyelash Sofle (로우프로파일, nice!view)
  * 기본은 해피해킹, 엄지 홈 = 스페이스 (안쪽 Enter, 바깥쪽으로 기능키)
  * 아이패드 슬롯(3번)에서 SpaceFn+H = 한영 + 세벌식 390 한글층
- * 왼 엄지 Ctrl 자리 톡 = 390M 모아치기층 켜고 끄기 (기기 입력 소스는 두벌식)
+ * 영문 = 콜맥-DH (FN+Y = QWERTY로 바꾸기). 기기 입력 소스는 영문 ABC + 한글 2벌식
+ * 한영 = SpaceFn+H (모든 기기). 왼 엄지 Ctrl 자리 톡 = 이어치기(390) ↔ 모아치기(390M)
  */
 
 #define ZMK_POINTING_DEFAULT_MOVE_VAL 1200
@@ -19,13 +20,14 @@
 #include <dt-bindings/zmk/rgb.h>
 #include <dt-bindings/moa390.h>
 
-#define BASE   0
-#define HAN    1   // 세벌식 390 → 두벌식 신호 (아이패드용)
-#define MOA    2   // 390M 모아치기 (두벌식 신호)
-#define HSHIFT 3   // 한글층에서 Shift (숫자 패드)
-#define SPCFN  4   // 스페이스 누르고 있기
-#define FN     5   // 블루투스, F키, RGB
-#define MCFG   6   // 모아치기 설정 (Ctrl 자리 누른 채)
+#define BASE   0   // 콜맥-DH
+#define QW     1   // QWERTY (되돌아가기용, FN+Y)
+#define HAN    2   // 세벌식 390 이어치기 → 두벌식 신호
+#define MOA    3   // 390M 모아치기 → 두벌식 신호
+#define HSHIFT 4   // 한글층에서 Shift (숫자 패드)
+#define SPCFN  5   // 스페이스 누르고 있기
+#define FN     6   // 블루투스, F키, RGB
+#define MCFG   7   // 모아치기 설정 (Ctrl 자리 누른 채)
 
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
@@ -95,22 +97,24 @@
             bindings = <&mo>, <&moa>;
         };
 
-        // 왼 엄지 Ctrl 자리: 톡 = 모아치기층 켜기, 누르고 있기 = Ctrl
+        hmode: sebeol_mode { compatible = "zmk,behavior-sebeol-mode"; #binding-cells = <0>; };
+
+        // 왼 엄지 Ctrl 자리: 톡 = 이어치기 ↔ 모아치기, 누르고 있기 = Ctrl
         moaon: moaon {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <200>;
-            bindings = <&kp>, <&tog>;
+            bindings = <&kp>, <&hmode>;
         };
 
-        // 모아치기층에서 같은 자리: 톡 = 끄기, 누르고 있기 = 설정층 (3·4·5·6 = 타이머 30~60ms)
+        // 모아치기층에서 같은 자리: 톡 = 이어치기로, 누르고 있기 = 설정층 (3·4·5·6 = 타이머 30~60ms)
         moaoff: moaoff {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "hold-preferred";
             tapping-term-ms = <200>;
-            bindings = <&mo>, <&tog>;
+            bindings = <&mo>, <&hmode>;
         };
 
         // 한영: Caps Lock + (아이패드 슬롯이면) 한글층 켜고 끄기
@@ -150,13 +154,25 @@
         compatible = "zmk,keymap";
 
         base_layer {
-            display-name = "BASE";
+            display-name = "CMK-DH";
             bindings = <
 &kp ESC     &kp N1  &kp N2   &kp N3   &kp N4    &kp N5     &none   &kp N6  &kp N7         &kp N8    &kp N9   &kp N0    &kp MINUS
-&kp TAB     &kp Q   &kp W    &kp E    &kp R     &kp T      &none   &kp Y   &kp U          &kp I     &kp O    &kp P     &kp BSPC
-&kp LCTRL   &kp A   &kp S    &kp D    &kp F     &kp G      &none   &kp H   &kp J          &kp K     &kp L    &kp SEMI  &kp SQT
-&kp LSHFT   &kp Z   &kp X    &kp C    &kp V     &kp B      &none   &kp N   &kp M          &kp COMMA &kp DOT  &kp FSLH  &kp LBKT
-&kp C_MUTE  &moaon LCTRL MOA &kp LALT &kp LGUI &kp SPACE &kp ENTER &none  &kp ENTER &spcfn SPCFN SPACE &kp RSHFT &kp DEL &mo FN
+&kp TAB     &kp Q   &kp W    &kp F    &kp P     &kp B      &none   &kp J   &kp L          &kp U     &kp Y    &kp SEMI  &kp BSPC
+&kp LCTRL   &kp A   &kp R    &kp S    &kp T     &kp G      &none   &kp M   &kp N          &kp E     &kp I    &kp O     &kp SQT
+&kp LSHFT   &kp Z   &kp X    &kp C    &kp D     &kp V      &none   &kp K   &kp H          &kp COMMA &kp DOT  &kp FSLH  &kp LBKT
+&kp C_MUTE  &moaon LCTRL 0 &kp LALT &kp LGUI &kp SPACE &kp ENTER &none  &kp ENTER &spcfn SPCFN SPACE &kp RSHFT &kp DEL &mo FN
+            >;
+            sensor-bindings = <&rsr_vol &rsr_trans>;
+        };
+
+        qwerty_layer {
+            display-name = "QWERTY";
+            bindings = <
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &trans    &trans   &trans    &trans
+&trans      &kp Q   &kp W    &kp E    &kp R     &kp T      &trans  &kp Y   &kp U          &kp I     &kp O    &kp P     &trans
+&trans      &kp A   &kp S    &kp D    &kp F     &kp G      &trans  &kp H   &kp J          &kp K     &kp L    &kp SEMI  &trans
+&trans      &kp Z   &kp X    &kp C    &kp V     &kp B      &trans  &kp N   &kp M          &trans    &trans   &trans    &trans
+&trans      &trans  &trans   &trans   &trans    &trans     &trans  &trans  &trans         &trans    &trans   &trans
             >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
@@ -180,7 +196,7 @@
 &moakp TAB  &moa MOA_JS &moa MOA_JR &moa MOA_VYEO &moa MOA_VAE &moa MOA_VEO  &trans  &moa MOA_CR &moa MOA_CD &moa MOA_CM &moa MOA_CC &moa MOA_CP &moakp BSPC
 &moakp LCTRL &moa MOA_JO &moa MOA_JN &moa MOA_VI &moa MOA_VA &moa MOA_VEU  &trans  &moa MOA_CN &moa MOA_CO &moa MOA_CG &moa MOA_CJ &moa MOA_CB &moa MOA_CT
 &mo HSHIFT  &moa MOA_JM &moa MOA_JG &moa MOA_VE &moa MOA_VO &moa MOA_VU  &trans  &moa MOA_CS &moa MOA_CH &moakp COMMA &moakp DOT &moa MOA_SL &moakp LBKT
-&trans      &moaoff MCFG MOA &moakp LALT &moakp LGUI &moa MOA_T1 &moa MOA_T2  &trans  &moa MOA_GY &moasp SPCFN MOA_SPACE &mo HSHIFT &moakp DEL &mo FN
+&trans      &moaoff MCFG 0 &moakp LALT &moakp LGUI &moa MOA_T1 &moa MOA_T2  &trans  &moa MOA_GY &moasp SPCFN MOA_SPACE &mo HSHIFT &moakp DEL &mo FN
             >;
             sensor-bindings = <&rsr_vol &rsr_trans>;
         };
@@ -213,7 +229,7 @@
             display-name = "FN";
             bindings = <
 &kp GRAVE   &kp F1        &kp F2         &kp F3        &kp F4        &kp F5        &none  &kp F6  &kp F7  &kp F8  &kp F9  &kp F10 &kp F11
-&caps_word  &bt_s0      &bt_s1       &bt_s2      &bt_s3      &bt_s4      &none  &trans  &trans  &trans  &trans  &trans  &kp F12
+&caps_word  &bt_s0      &bt_s1       &bt_s2      &bt_s3      &bt_s4      &none  &tog QW  &trans  &trans  &trans  &trans  &kp F12
 &trans      &bt BT_CLR    &bt BT_CLR_ALL &out OUT_USB  &out OUT_BLE  &trans        &none  &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_HUI &rgb_ug RGB_BRI &rgb_ug RGB_BRD &td_rgb
 &trans      &sys_reset    &trans         &bootloader   &trans        &trans        &none  &trans  &trans  &sys_reset &soft_off &bootloader &trans
 &trans      &trans        &trans         &trans        &trans        &trans        &none  &trans  &trans  &trans  &trans  &trans

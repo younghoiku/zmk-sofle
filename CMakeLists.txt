@@ -1,5 +1,5 @@
-# nice!view 배터리 화면은 SpaceFn층(4)을 누르고 있을 때
-zephyr_compile_definitions(NICE_VIEW_BATTERY_LAYER=4)
+# nice!view 배터리 화면은 SpaceFn층(5)을 누르고 있을 때
+zephyr_compile_definitions(NICE_VIEW_BATTERY_LAYER=5)
 zephyr_include_directories(include)
 
 if ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)

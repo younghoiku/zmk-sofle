@@ -15,6 +15,14 @@ config ZMK_SEBEOL390_HSHIFT_LAYER
     int "Hangul shift layer index"
     default 2
 
+config ZMK_SEBEOL390_MOA_LAYER
+    int "390M chord layer index (0 = none)"
+    default 0
+
+config ZMK_SEBEOL390_ALL_PROFILES
+    bool "Hangul key toggles Hangul layers on every device (not only iPad slot)"
+    default n
+
 config ZMK_SEBEOL390_IPAD_PROFILE
     int "BLE profile index of the iPad (0-based, slot 3 = 2)"
     default 2
