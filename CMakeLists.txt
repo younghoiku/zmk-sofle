@@ -4,5 +4,6 @@ zephyr_include_directories(include)
 
 if ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
     target_sources_ifdef(CONFIG_ZMK_SEBEOL390 app PRIVATE src/sebeol390.c)
+    target_sources_ifdef(CONFIG_ZMK_HOSTLINK app PRIVATE src/hostlink.c)
     target_sources_ifdef(CONFIG_ZMK_MOA390 app PRIVATE src/moa390.c src/moa390_core.c)
 endif()

@@ -30,6 +30,8 @@
 #include <zmk/hid.h>
 #include <zmk/keymap.h>
 
+#include <sebeol390.h>
+
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define HANGUL_LAYER CONFIG_ZMK_SEBEOL390_HANGUL_LAYER
@@ -124,6 +126,31 @@ static int sebeol_mod_listener(const zmk_event_t *eh) {
 
 ZMK_LISTENER(sebeol390_mod, sebeol_mod_listener);
 ZMK_SUBSCRIPTION(sebeol390_mod, zmk_keycode_state_changed);
+
+/* ---------- 6) 맥 앱이 한영을 맞출 때 (hostlink.c) ---------- */
+
+bool sebeol390_is_hangul(void) { return hangul_on() || susp_han || susp_moa; }
+
+void sebeol390_set_hangul(bool on) {
+    if (sebeol390_is_hangul() == on) {
+        return;
+    }
+    dbl_last_pos = -1;
+    if (held_mods != 0) {
+        /* 단축키를 누르는 중: 층은 두고, 손을 뗄 때 돌아갈 상태만 바꾼다 */
+        susp_moa = on && pref_moa && MOA_LAYER > 0;
+        susp_han = on && !susp_moa;
+        if (!on) {
+            hangul_off();
+        }
+        return;
+    }
+    if (on) {
+        hangul_activate();
+    } else {
+        hangul_off();
+    }
+}
 
 /* ---------- 3) 슬롯이 바뀌면 한글층 끄기 ---------- */
 

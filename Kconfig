@@ -37,3 +37,8 @@ config ZMK_MOA390_TIMEOUT_MS
     int "390M chord timer (ms)"
     default 40
     depends on ZMK_MOA390
+
+config ZMK_HOSTLINK
+    bool "Host link: a small GATT service the Mac app uses to sync Hangul/English"
+    default n
+    depends on ZMK_SEBEOL390 && ZMK_BLE

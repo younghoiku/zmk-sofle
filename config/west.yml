@@ -9,7 +9,8 @@ manifest:
   projects:
     - name: eyelash_sofle
       url: https://github.com/a741725193/zmk-sofle
-      revision: main
+      # 3차판(12/10)을 빌드한 때의 판으로 고정. 12/18 이후 main 은 지금 zmk 와 맞지 않아 빌드가 깨진다
+      revision: 87cda6a82fbf3e95b823e0d4086018123a6a0dd5
     - name: zmk
       remote: younghoiku
       repo-path: zmk-sofle
